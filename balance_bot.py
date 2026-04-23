@@ -25,12 +25,11 @@ async def check_balance(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text("Проверяю баланс...")
 
     try:
-        async with httpx.AsyncClient(verify=True) as client:
+        async with httpx.AsyncClient(timeout=15.0) as client:
             log.info(f"Requesting balance for key prefix: {api_key[:10]}...")
             response = await client.get(
                 f"{API_BASE}/v1/balance",
-                headers={"Authorization": f"Bearer {api_key}"},
-                timeout=15
+                headers={"Authorization": f"Bearer {api_key}"}
             )
             log.info(f"Response status: {response.status_code}")
 
