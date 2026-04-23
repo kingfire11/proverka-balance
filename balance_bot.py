@@ -29,14 +29,14 @@ async def check_balance(update: Update, context: ContextTypes.DEFAULT_TYPE):
             log.info(f"Requesting balance for key prefix: {api_key[:10]}...")
             response = await client.get(
                 f"{API_BASE}/v1/balance",
-                headers={"Authorization": f"Bearer {api_key}"}
+                headers={"x-api-key": api_key}
             )
             log.info(f"Response status: {response.status_code}")
 
         if response.status_code == 200:
             data = response.json()
             log.info(f"Response body: {data}")
-            balance = data.get("balance", data.get("result", data.get("credits"), str(data)))
+            balance = data.get("balance") or data.get("result") or data.get("credits") or str(data)
             await update.message.reply_text(f"Баланс: {balance}")
         elif response.status_code == 401:
             await update.message.reply_text("Неверный API-ключ.")
